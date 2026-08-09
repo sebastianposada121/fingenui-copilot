@@ -89,3 +89,4 @@ fingenui-copilot/
 - Chrome con **Built-in AI (Gemini Nano)** para el motor nativo (opcional; el motor local funciona sin él).
 
 > El motor local clasifica frases en español sin tildes ni símbolos: ej. `gaste 45 en el supermercado`, `quiero comprar una laptop de 800`, `dame una lista para la cena con 30`, `reporte`.
+# fingenui-copilot
