@@ -134,6 +134,11 @@ export const useFinanceStore = create<FinanceState>((set) => ({
         category: 'Alimentos',
         transactionType: 'expense',
       });
+    useFinanceStore.getState().addMessage({
+      role: 'assistant',
+      text: `✅ Lista "${list.title ?? 'Lista de Compras'}" registrada como egreso por ${formatCurrency(total)} en Alimentos.`,
+    });
+    useFinanceStore.getState().resetWidget();
   },
 
   addMessage: (message) =>

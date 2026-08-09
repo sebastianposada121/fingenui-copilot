@@ -1,5 +1,4 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
 import { useFinanceStore } from '../store/useFinanceStore';
 import { DynamicWidgetHost } from './WidgetRegistry';
 import { EmptyCanvasState } from './EmptyCanvasState';
@@ -27,22 +26,14 @@ export function GenUICanvas() {
 
         <AnimatePresence>
           {activeWidget && (
-            <motion.div
+            <motion.span
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 10 }}
-              className="flex items-center gap-2"
+              className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase badge-sky"
             >
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase badge-sky">
-                {activeWidget.type}
-              </span>
-              <button
-                onClick={resetWidget}
-                className="text-xs text-ink-2 hover:text-ink transition flex items-center gap-1 cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" /> Limpiar Canvas
-              </button>
-            </motion.div>
+              {activeWidget.type}
+            </motion.span>
           )}
         </AnimatePresence>
       </div>
