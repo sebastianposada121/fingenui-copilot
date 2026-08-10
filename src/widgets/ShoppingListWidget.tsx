@@ -30,6 +30,7 @@ export function ShoppingListWidget({ data }: Props) {
 
   const handleConvert = () => {
     useFinanceStore.getState().convertListToExpense({ ...data, items });
+    useFinanceStore.getState().resetWidget();
   };
 
   return (
