@@ -10,26 +10,152 @@ export function normalize(text: string): string {
     .trim();
 }
 
-export function extractAmount(prompt: string): number | null {
-  const n = normalize(prompt);
-
-  const currencyMatch = n.match(
-    /\$\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*(dolares|pesos|euros|dls|usd)\b/
-  );
-  if (currencyMatch) return toNumber(currencyMatch[1] ?? currencyMatch[2]);
-
-  const keywordMatch = n.match(/(?:por|con|de|hasta|presupuesto|maximo)\s+(\d+(?:[.,]\d{1,2})?)/);
-  if (keywordMatch) return toNumber(keywordMatch[1]);
-
-  const allNumbers = [...n.matchAll(/(\d+(?:[.,]\d{1,2})?)/g)].map((match) => match[1]);
-  if (allNumbers.length > 0) return toNumber(allNumbers[allNumbers.length - 1]);
-  return null;
+export function parseCopNumber(value: string): number | null {
+  let s = value.trim().replace(/[$€£\s']/g, '');
+  if (s.length === 0) return null;
+  if (s.includes('.') && s.includes(',')) {
+    s =
+      s.lastIndexOf(',') > s.lastIndexOf('.')
+        ? s.replace(/\./g, '').replace(',', '.')
+        : s.replace(/,/g, '');
+  } else if (s.includes(',')) {
+    const after = s.split(',').pop() ?? '';
+    s = /^\d{1,2}$/.test(after) ? s.replace(',', '.') : s.replace(/,/g, '');
+  } else if (s.includes('.')) {
+    const after = s.split('.').pop() ?? '';
+    if (/^\d{3}$/.test(after)) s = s.replace(/\./g, '');
+  }
+  const n = Number(s);
+  return Number.isNaN(n) ? null : n;
 }
 
-function toNumber(raw: string): number | null {
-  const value = parseFloat(raw.replace(',', '.'));
-  if (Number.isNaN(value)) return null;
-  return value;
+const SCALES: Record<string, number> = {
+  mil: 1000,
+  millon: 1e6,
+  millones: 1e6,
+  millardo: 1e9,
+  millardos: 1e9,
+  billon: 1e12,
+  billones: 1e12,
+  lucas: 1000,
+  palos: 1e6,
+  millo: 1e6,
+  millos: 1e6,
+};
+
+const NUMBER_WORDS: Record<string, number> = {
+  cero: 0,
+  un: 1,
+  uno: 1,
+  una: 1,
+  dos: 2,
+  tres: 3,
+  cuatro: 4,
+  cinco: 5,
+  seis: 6,
+  siete: 7,
+  ocho: 8,
+  nueve: 9,
+  diez: 10,
+  once: 11,
+  doce: 12,
+  trece: 13,
+  catorce: 14,
+  quince: 15,
+  dieciseis: 16,
+  diecisiete: 17,
+  dieciocho: 18,
+  diecinueve: 19,
+  veinte: 20,
+  veintiun: 21,
+  veintiuno: 21,
+  veintidos: 22,
+  veintitres: 23,
+  veinticuatro: 24,
+  veinticinco: 25,
+  veintiseis: 26,
+  veintisiete: 27,
+  veintiocho: 28,
+  veintinueve: 29,
+  treinta: 30,
+  cuarenta: 40,
+  cincuenta: 50,
+  sesenta: 60,
+  setenta: 70,
+  ochenta: 80,
+  noventa: 90,
+  cien: 100,
+  ciento: 100,
+  doscientos: 200,
+  trescientos: 300,
+  cuatrocientos: 400,
+  quinientos: 500,
+  seiscientos: 600,
+  setecientos: 700,
+  ochocientos: 800,
+  novecientos: 900,
+  ...SCALES,
+};
+
+function parseNumberWords(tokens: string[]): number | null {
+  let last: number | null = null;
+  let i = 0;
+  while (i < tokens.length) {
+    if (tokens[i] === 'y' || !(tokens[i] in NUMBER_WORDS)) {
+      i++;
+      continue;
+    }
+    const run: number[] = [];
+    while (i < tokens.length && (tokens[i] === 'y' || tokens[i] in NUMBER_WORDS)) {
+      if (tokens[i] !== 'y') run.push(NUMBER_WORDS[tokens[i]]);
+      i++;
+    }
+    if (run.length === 0) continue;
+    let total = 0;
+    let acc = 0;
+    for (const v of run) {
+      if (v >= 1000) {
+        acc = (acc || 1) * v;
+        total += acc;
+        acc = 0;
+      } else {
+        acc += v;
+      }
+    }
+    const value = total + acc;
+    const hasScale = run.some((v) => v >= 1000);
+    if (value > 0 && (hasScale || value >= 100)) last = value;
+  }
+  return last;
+}
+
+export function extractAmount(prompt: string): number | null {
+  const raw = prompt
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\p{L}\p{N}\s.,'$-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const numPart = String.raw`\d+(?:[.,']\d+)*`;
+  const moneyRe = new RegExp(
+    String.raw`(?:\$\s*)?(${numPart})(\s*(?:mil|millon|millones|millardo|millardos|billon|billones|lucas|palos|millo|millos))?(?:\s*(?:pesos|dolares|euros|dls|usd|cop))?\b`,
+    'g'
+  );
+
+  let last: number | null = null;
+  for (const match of raw.matchAll(moneyRe)) {
+    const num = match[1];
+    const unit = (match[2] ?? '').trim();
+    const parsed = parseCopNumber(num);
+    if (parsed === null) continue;
+    last = unit ? parsed * (SCALES[unit] ?? 1) : parsed;
+  }
+  if (last !== null) return last;
+
+  const n = normalize(prompt);
+  return parseNumberWords(n.split(' ').filter(Boolean));
 }
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

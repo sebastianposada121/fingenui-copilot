@@ -90,6 +90,7 @@ Respuesta: {"type":"financial_report","title":"Reporte Financiero Consolidado","
 REGLAS DE CONTENIDO:
 - "description" y "itemName" deben reflejar el texto del usuario, en español.
 - Los montos se expresan en pesos colombianos (COP) con magnitudes realistas (ej. 45000, 800000, 1850000), sin redondear ni dividir por miles.
+- Interpreta valores escritos o abreviados y conviértelos a número COP: "40mil"→40000, "3 millones"→3000000, "1.5 millones"→1500000, "40.000"→40000, "2'500.000"→2500000, "tres millones doscientos mil"→3200000. Devuelve amount/price SIEMPRE como número, nunca como string.
 - No inventes montos: si el usuario no indica una cantidad, usa 0.00.
 - Solo enums permitidos: transactionType: expense | income; riskLevel: safe | moderate | high.
 - Categorías permitidas: ${CATEGORIES.join(' | ')}.

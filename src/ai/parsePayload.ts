@@ -1,6 +1,6 @@
 import type { RiskLevel, WidgetPayload } from '../types';
 import { CATEGORIES, CATEGORY_COLORS, RISK_LEVELS, type FinancialContext } from './contract';
-import { detectCategory } from './intent';
+import { detectCategory, parseCopNumber } from './intent';
 import { todayISO } from '../store/useFinanceStore';
 
 export function extractJson(text: string): unknown {
@@ -32,12 +32,7 @@ export function parseWidgetPayload(raw: unknown): WidgetPayload | null {
 
 function toNumber(value: unknown): number | null {
   if (typeof value === 'number' && !Number.isNaN(value)) return value;
-  if (typeof value === 'string') {
-    const cleaned = value.trim().replace(/\s+|[$€£]/g, '');
-    const normalized = /^\d+,\d{1,2}$/.test(cleaned) ? cleaned.replace(',', '.') : cleaned.replace(/,/g, '');
-    const n = parseFloat(normalized);
-    if (!Number.isNaN(n)) return n;
-  }
+  if (typeof value === 'string') return parseCopNumber(value);
   return null;
 }
 
