@@ -1,5 +1,6 @@
 import type { RiskLevel, WidgetPayload } from '../types';
-import { CATEGORY_COLORS, RISK_LEVELS, type FinancialContext } from './contract';
+import { CATEGORIES, CATEGORY_COLORS, RISK_LEVELS, type FinancialContext } from './contract';
+import { detectCategory } from './intent';
 import { todayISO } from '../store/useFinanceStore';
 
 export function extractJson(text: string): unknown {
@@ -45,6 +46,11 @@ const isString = (v: unknown): v is string => typeof v === 'string' && v.trim().
 const isoDate = (v: unknown): string =>
   typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : todayISO();
 
+function normalizeCategory(category: unknown, description: string): string {
+  if (isString(category) && CATEGORIES.includes(category as (typeof CATEGORIES)[number])) return category;
+  return detectCategory(description);
+}
+
 function defaultRecommendation(risk: RiskLevel, price: number, ctx: FinancialContext): string {
   if (risk === 'high') {
     return `⚠️ ALTO RIESGO: La compra (${price.toFixed(2)}) excede tu balance disponible actual. Evita financiar esta compra sin un colchón de emergencia.`;
@@ -68,7 +74,7 @@ function normalizeTransaction(raw: RawData): WidgetPayload | null {
       transactionType: data.transactionType === 'income' ? 'income' : 'expense',
       description: isString(data.description) ? (data.description as string) : 'Transacción registrada',
       amount,
-      category: isString(data.category) ? (data.category as string) : 'Otros',
+      category: normalizeCategory(data.category, isString(data.description) ? (data.description as string) : ''),
       date: isoDate(data.date),
     },
   };

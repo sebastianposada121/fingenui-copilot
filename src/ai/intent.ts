@@ -238,37 +238,77 @@ export function isIncomeIntent(prompt: string): boolean {
 export function detectCategory(prompt: string): string {
   const norm = normalize(prompt);
   if (
-    ['tenis', 'ropa', 'zapatos', 'laptop', 'iphone', 'ipad', 'celular', 'electronico', 'amazon', 'tv', 'consola', 'videojuegos', 'libro', 'libros'].some((w) =>
+    ['pantalon', 'pantalones', 'tenis', 'zapatos', 'zapatilla', 'zapatillas', 'ropa', 'camiseta', 'camisa', 'blusa', 'vestido', 'falda', 'chaqueta', 'abrigo', 'sueter', 'jean', 'gorra', 'bolso'].some((w) =>
       matchesPhrase(norm, w)
     )
   ) {
-    return 'Compras';
+    return 'Ropa';
   }
   if (
-    ['supermercado', 'super', 'mercado', 'restaurante', 'cena', 'almuerzo', 'comida', 'cafe', 'cafeteria', 'verduras', 'panaderia', 'fruta'].some((w) =>
+    ['nevera', 'refrigerador', 'refrigeradora', 'lavadora', 'secadora', 'microondas', 'estufa', 'horno', 'aspiradora', 'licuadora', 'cafetera', 'electrodomestico', 'electrodomesticos'].some((w) =>
+      matchesPhrase(norm, w)
+    )
+  ) {
+    return 'Electrodomésticos';
+  }
+  if (
+    ['laptop', 'portatil', 'computador', 'computadora', 'iphone', 'ipad', 'celular', 'smartphone', 'tablet', 'tv', 'television', 'monitor', 'consola', 'playstation', 'xbox', 'audifonos', 'parlante', 'mouse', 'teclado', 'tecnologia'].some((w) =>
+      matchesPhrase(norm, w)
+    )
+  ) {
+    return 'Tecnología';
+  }
+  if (
+    ['libro', 'libros', 'colegio', 'escuela', 'universidad', 'curso', 'cursos', 'matricula', 'mensualidad', 'estudios', 'beca', 'capacitacion', 'tutoria'].some((w) =>
+      matchesPhrase(norm, w)
+    )
+  ) {
+    return 'Educación';
+  }
+  if (
+    ['mueble', 'muebles', 'sofa', 'cama', 'lampara', 'cortinas', 'decoracion', 'sabanas', 'vajilla', 'toalla', 'silla', 'escritorio', 'hogar'].some((w) =>
+      matchesPhrase(norm, w)
+    )
+  ) {
+    return 'Hogar';
+  }
+  if (
+    ['perro', 'perros', 'gato', 'gatos', 'mascota', 'mascotas', 'veterinario', 'croqueta', 'croquetas', 'correa', 'vacunas', 'arenero'].some((w) =>
+      matchesPhrase(norm, w)
+    )
+  ) {
+    return 'Mascotas';
+  }
+  if (
+    ['supermercado', 'super', 'mercado', 'restaurante', 'cena', 'almuerzo', 'comida', 'cafe', 'cafeteria', 'verduras', 'panaderia', 'fruta', 'frutas', 'carne', 'pollo', 'pan', 'queso', 'despensa'].some((w) =>
       matchesPhrase(norm, w)
     )
   ) {
     return 'Alimentos';
   }
+  if (
+    ['amazon', 'regalo', 'regalos', 'tienda', 'tiendas', 'compra', 'compras', 'marketplace', 'retail'].some((w) => matchesPhrase(norm, w))
+  ) {
+    return 'Compras';
+  }
   if (['arriendo', 'renta', 'hipoteca', 'apartamento', 'cuota de vivienda'].some((w) => matchesPhrase(norm, w))) {
     return 'Vivienda';
   }
   if (
-    ['servicio', 'internet', 'luz', 'agua', 'gas', 'telefono', 'suscripcion', 'netflix', 'spotify', 'cloud', 'plan movil'].some((w) =>
+    ['servicio', 'internet', 'luz', 'agua', 'gas', 'telefono', 'suscripcion', 'suscripciones', 'netflix', 'spotify', 'cloud', 'plan movil', 'factura'].some((w) =>
       matchesPhrase(norm, w)
     )
   ) {
     return 'Servicios';
   }
-  if (['uber', 'taxi', 'transporte', 'bus', 'gasolina', 'parqueadero', 'parqueo'].some((w) => matchesPhrase(norm, w))) {
+  if (['uber', 'taxi', 'transporte', 'bus', 'gasolina', 'parqueadero', 'parqueo', 'bicicleta'].some((w) => matchesPhrase(norm, w))) {
     return 'Transporte';
   }
-  if (['cine', 'concierto', 'viaje', 'hotel', 'salida'].some((w) => matchesPhrase(norm, w))) {
+  if (['cine', 'concierto', 'viaje', 'hotel', 'salida', 'videojuego', 'videojuegos', 'streaming', 'bar', 'discoteca'].some((w) => matchesPhrase(norm, w))) {
     return 'Ocio';
   }
-  if (['farmacia', 'medico', 'medicina', 'hospital', 'salud', 'doctor'].some((w) => matchesPhrase(norm, w))) {
+  if (['farmacia', 'medico', 'medicina', 'hospital', 'salud', 'doctor', 'gimnasio'].some((w) => matchesPhrase(norm, w))) {
     return 'Salud';
   }
-  return 'Alimentos';
+  return 'Otros';
 }

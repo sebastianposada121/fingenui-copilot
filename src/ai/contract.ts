@@ -9,6 +9,12 @@ export const CATEGORIES = [
   'Transporte',
   'Ocio',
   'Salud',
+  'Ropa',
+  'Electrodomésticos',
+  'Tecnología',
+  'Educación',
+  'Hogar',
+  'Mascotas',
   'Ingresos',
   'Otros',
 ] as const;
@@ -25,6 +31,12 @@ export const CATEGORY_COLORS = [
   '#FDE68A',
   '#E0E7FF',
   '#F5D0FE',
+  '#CCE3DE',
+  '#FCE7F3',
+  '#DBEAFE',
+  '#E2E8F0',
+  '#FEE2E2',
+  '#EDE9FE',
 ];
 
 export interface LedgerSnapshot {
@@ -81,6 +93,7 @@ REGLAS DE CONTENIDO:
 - No inventes montos: si el usuario no indica una cantidad, usa 0.00.
 - Solo enums permitidos: transactionType: expense | income; riskLevel: safe | moderate | high.
 - Categorías permitidas: ${CATEGORIES.join(' | ')}.
+- En TRANSACTION asigna la categoría más específica según el producto/ítem: pantalón, tenis, ropa, zapatos → Ropa; nevera, lavadora, microondas → Electrodomésticos; laptop, celular, tv, consola → Tecnología; libro, curso, matrícula → Educación; muebles, lámpara, cama → Hogar; veterinario, croqueta → Mascotas; supermercado, restaurante, comida → Alimentos; amazon, regalos → Compras.
 - Fechas en formato AAAA-MM-DD.
 - En financial_impact: si el precio excede el balance actual, riskLevel="high"; si supera el 25% del balance, "moderate"; en caso contrario "safe". Usa el CONTEXTO financiero entregado.
 - En financial_report usa los totales del CONTEXTO como referencia de coherencia.
